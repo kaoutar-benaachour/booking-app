@@ -1,26 +1,12 @@
 import express from "express";
+import { servicesRouter } from "./modules/services/services.routes.js";
 
-export const app = express(); // crée l'application
+export const app = express(); 
 
-app.use(express.json()); // lit le JSON reçu
+app.use(express.json()); 
 
 app.get("/health", (req, res) => {
-  // quand on demande GET /health
-  res.json({ status: "ok" }); // on répond en JSON
+  res.json({ status: "ok" }); 
 });
 
-type Service = {
-  id: number;
-  name: string;
-  durationMinutes: number;
-  price: number;
-};
-
-const services: Service[] = [
-  { id: 1, name: "Consultation", durationMinutes: 30, price: 200 },
-  { id: 2, name: "Suivi", durationMinutes: 15, price: 100 },
-];
-
-app.get("/services", (req, res) => {
-  res.json(services);
-});
+app.use("/services", servicesRouter);
