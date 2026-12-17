@@ -1,0 +1,13 @@
+services:
+  db:                            # nom du service
+    image: postgres:17           # PostgreSQL version 17
+    environment:
+      POSTGRES_USER: booking     # utilisateur
+      POSTGRES_PASSWORD: booking_dev
+      POSTGRES_DB: booking       # base créée au premier démarrage
+    ports:
+      - "5432:5432"              # votre PC : conteneur
+    volumes:
+      - db_data:/var/lib/postgresql/data   # conserve les données
+volumes:
+  db_data:
