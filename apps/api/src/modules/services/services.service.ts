@@ -1,0 +1,15 @@
+export type Service = {
+  id: number;
+  name: string;
+  durationMinutes: number;
+  price: number;
+};
+
+const services: Service[] = [
+  { id: 1, name: "Consultation", durationMinutes: 30, price: 200 },
+  { id: 2, name: "Suivi", durationMinutes: 15, price: 100 },
+];
+
+export function findAllServices(): Service[] {
+  return services;
+}
