@@ -1,5 +1,6 @@
 import express from "express";
 import { servicesRouter } from "./modules/services/services.routes.js";
+import { errorHandler } from "./middlewares/error.js";
 
 export const app = express(); 
 
@@ -10,3 +11,5 @@ app.get("/health", (req, res) => {
 });
 
 app.use("/services", servicesRouter);
+
+app.use(errorHandler);
