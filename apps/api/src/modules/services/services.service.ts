@@ -16,7 +16,12 @@
 
 
 import { prisma } from "../../lib/prisma.js";
+import type { CreateServiceInput } from "./services.schema.js";
 
 export function findAllServices() {
   return prisma.service.findMany(); // équivaut à SELECT * FROM "Service"
+}
+
+export function createService(data: CreateServiceInput) {
+  return prisma.service.create({ data }); // ajoute une ligne
 }
