@@ -18,3 +18,17 @@ model Service {
   durationMinutes Int
   price           Int
 }
+
+enum Role {
+  CLIENT
+  PROVIDER
+  ADMIN
+}
+
+model User {
+  id           Int    @id @default(autoincrement())
+  name         String
+  email        String @unique   // pas deux comptes avec le même email
+  passwordHash String
+  role         Role   @default(CLIENT)
+}
