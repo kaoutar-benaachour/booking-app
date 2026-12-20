@@ -21,3 +21,10 @@ export async function login({ email, password }: z.infer<typeof loginSchema>){
 
   return { id: user.id, name: user.name, email: user.email, role: user.role};
 }
+
+export function findUserById(id: number) {
+  return prisma.user.findUniqueOrThrow({
+    where: { id },
+    select: { id: true, name: true, email: true, role: true },
+  });
+}

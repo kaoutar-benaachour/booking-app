@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import { loginSchema, registerSchema } from "./auth.schema.js";
-import { login, register } from "./auth.service.js";
+import { findUserById, login, register } from "./auth.service.js";
 import { createAccessToken } from "../../lib/jwt.js";
 
 export async function registerUser(req: Request, res: Response) {
@@ -18,4 +18,8 @@ export async function loginUser(req: Request, res: Response){
   }
 
   res.json({ accessToken: createAccessToken(user), user });
+}
+
+export async function getMe(req: Request, res: Response) {
+  res.json(await findUserById(res.locals.user.id));
 }
