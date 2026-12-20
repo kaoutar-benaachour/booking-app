@@ -1,6 +1,12 @@
 import type { Request, Response } from "express";
 import { loginSchema, registerSchema } from "./auth.schema.js";
-import { findUserById, login, register } from "./auth.service.js";
+import {
+  createRefreshToken,
+  findUserById,
+  login,
+  REFRESH_TOKEN_DURATION,
+  register,
+} from "./auth.service.js";
 import { createAccessToken } from "../../lib/jwt.js";
 
 export async function registerUser(req: Request, res: Response) {
@@ -8,14 +14,23 @@ export async function registerUser(req: Request, res: Response) {
   res.status(201).json(await register(data));
 }
 
-export async function loginUser(req: Request, res: Response){
+export async function loginUser(req: Request, res: Response) {
   const data = loginSchema.parse(req.body);
   const user = await login(data);
 
   if (!user) {
-    res.status(401).json({message: "Email ou mot de passe incorrect"});
+    res.status(401).json({ message: "Email ou mot de passe incorrect" });
     return;
   }
+
+  const refreshToken = await createRefreshToken(user.id);
+  res.cookie("refreshToken", refreshToken, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+    path: "/auth",
+    maxAge: REFRESH_TOKEN_DURATION,
+  });
 
   res.json({ accessToken: createAccessToken(user), user });
 }

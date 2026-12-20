@@ -12,7 +12,7 @@ export const requireAuth: RequestHandler = (req, res, next) => {
     try {
         res.locals.user = verifyAccessToken(token);
     } catch {
-        res.status(401).json({ message: "Token inavalide ou expiré"});
+        res.status(401).json({ message: "Token invalide ou expiré"});
         return;
     }
 
