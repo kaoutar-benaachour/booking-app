@@ -49,3 +49,17 @@ export async function createRefreshToken(userId: number) {
 
   return token;
 }
+
+export async function findUserByRefreshToken(token: string) {
+  const stored = await prisma.refreshToken.findUnique({
+    where: { tokenHash: hashToken(token) },
+    select: { expiresAt: true, user: { select: { id: true, role: true } } },
+  });
+
+  if (!stored || stored.expiresAt < new Date()) return null;
+  return stored.user;
+}
+
+export function deleteRefreshToken(token: string) {
+  return prisma.refreshToken.deleteMany({ where: { tokenHash: hashToken(token) } });
+}

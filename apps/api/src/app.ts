@@ -2,10 +2,12 @@ import express from "express";
 import { servicesRouter } from "./modules/services/services.routes.js";
 import { errorHandler } from "./middlewares/error.js";
 import { authRouter } from "./modules/auth/auth.routes.js";
+import cookieParser from "cookie-parser";
 
 export const app = express(); 
 
 app.use(express.json()); 
+app.use(cookieParser()); // remplit req.cookies
 
 app.get("/health", (req, res) => {
   res.json({ status: "ok" }); 

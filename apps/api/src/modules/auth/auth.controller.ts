@@ -2,7 +2,9 @@ import type { Request, Response } from "express";
 import { loginSchema, registerSchema } from "./auth.schema.js";
 import {
   createRefreshToken,
+  deleteRefreshToken,
   findUserById,
+  findUserByRefreshToken,
   login,
   REFRESH_TOKEN_DURATION,
   register,
@@ -37,4 +39,24 @@ export async function loginUser(req: Request, res: Response) {
 
 export async function getMe(req: Request, res: Response) {
   res.json(await findUserById(res.locals.user.id));
+}
+
+export async function refreshUser(req: Request, res: Response) {
+  const token = req.cookies.refreshToken;
+  const user = typeof token === "string" ? await findUserByRefreshToken(token) : null;
+
+  if (!user) {
+    res.status(401).json({ message: "Session expirée, reconnectez-vous" });
+    return;
+  }
+
+  res.json({ accessToken: createAccessToken(user) });
+}
+
+export async function logoutUser(req: Request, res: Response) {
+  const token = req.cookies.refreshToken;
+  if (typeof token === "string") await deleteRefreshToken(token);
+
+  res.clearCookie("refreshToken", { path: "/auth" });
+  res.status(204).send();
 }
