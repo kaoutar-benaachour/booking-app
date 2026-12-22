@@ -1,10 +1,15 @@
 import type { Request, Response } from "express";
-import { deleteService, findAllServices, findServiceById, updateService } from "./services.service.js";
-import { createService } from "./services.service.js";
-import { createServiceSchema } from "./services.schema.js";
 import { z } from "zod";
+import { createServiceSchema } from "./services.schema.js";
+import {
+  createService,
+  deleteService,
+  findAllServices,
+  findServiceById,
+  updateService,
+} from "./services.service.js";
 
-export async function listServices(req: Request, res: Response) {
+export async function listServices(_req: Request, res: Response) {
   const services = await findAllServices(); // attend la réponse de la base
   res.json(services);
 }

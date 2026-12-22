@@ -1,4 +1,5 @@
 import type { Request, Response } from "express";
+import { createAccessToken } from "../../lib/jwt.js";
 import { loginSchema, registerSchema } from "./auth.schema.js";
 import {
   createRefreshToken,
@@ -9,7 +10,6 @@ import {
   REFRESH_TOKEN_DURATION,
   register,
 } from "./auth.service.js";
-import { createAccessToken } from "../../lib/jwt.js";
 
 export async function registerUser(req: Request, res: Response) {
   const data = registerSchema.parse(req.body); // le rôle n'est pas accepté
@@ -37,7 +37,7 @@ export async function loginUser(req: Request, res: Response) {
   res.json({ accessToken: createAccessToken(user), user });
 }
 
-export async function getMe(req: Request, res: Response) {
+export async function getMe(_req: Request, res: Response) {
   res.json(await findUserById(res.locals.user.id));
 }
 
