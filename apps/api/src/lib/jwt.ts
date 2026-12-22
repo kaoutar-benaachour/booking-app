@@ -13,11 +13,11 @@ export function createAccessToken(user: { id: number; role: string }) {
 }
 
 const payloadSchema = z.object({
-    sub: z.coerce.number().int().positive(),
-    role: z.enum(["CLIENT", "PROVIDER", "ADMIN"]),
+  sub: z.coerce.number().int().positive(),
+  role: z.enum(["CLIENT", "PROVIDER", "ADMIN"]),
 });
 
 export function verifyAccessToken(token: string) {
-    const payload = payloadSchema.parse(jwt.verify(token, secret, { algorithms: ["HS256"]}));
-    return { id: payload.sub, role: payload.role};
+  const payload = payloadSchema.parse(jwt.verify(token, secret, { algorithms: ["HS256"] }));
+  return { id: payload.sub, role: payload.role };
 }

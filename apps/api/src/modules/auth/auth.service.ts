@@ -1,8 +1,8 @@
+import { createHash, randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 import type { z } from "zod";
 import { prisma } from "../../lib/prisma.js";
 import type { loginSchema, registerSchema } from "./auth.schema.js";
-import { createHash, randomBytes } from "node:crypto";
 
 export const REFRESH_TOKEN_DURATION = 7 * 24 * 60 * 60 * 1000; // 7 jours en ms
 
@@ -15,14 +15,14 @@ export async function register({ password, ...data }: z.infer<typeof registerSch
   });
 }
 
-export async function login({ email, password }: z.infer<typeof loginSchema>){
-  const user = await prisma.user.findUnique({ where: { email }});
+export async function login({ email, password }: z.infer<typeof loginSchema>) {
+  const user = await prisma.user.findUnique({ where: { email } });
   if (!user) return null;
 
   const isValid = await bcrypt.compare(password, user.passwordHash);
   if (!isValid) return null;
 
-  return { id: user.id, name: user.name, email: user.email, role: user.role};
+  return { id: user.id, name: user.name, email: user.email, role: user.role };
 }
 
 export function findUserById(id: number) {

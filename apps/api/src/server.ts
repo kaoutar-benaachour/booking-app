@@ -1,4 +1,4 @@
-import { app } from "./app.js";   // .js même si le fichier est .ts
+import { app } from "./app.js"; // .js même si le fichier est .ts
 
 const port = Number(process.env.PORT) || 3000;
 
