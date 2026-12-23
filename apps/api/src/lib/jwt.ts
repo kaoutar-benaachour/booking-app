@@ -2,6 +2,8 @@ import "dotenv/config";
 import jwt from "jsonwebtoken";
 import { z } from "zod";
 
+export type Role = "CLIENT" | "PROVIDER" | "ADMIN";
+
 const secret = process.env.JWT_SECRET ?? "";
 if (!secret) throw new Error("JWT_SECRET est manquant dans .env");
 

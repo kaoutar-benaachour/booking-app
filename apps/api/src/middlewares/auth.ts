@@ -1,5 +1,5 @@
 import type { RequestHandler } from "express";
-import { verifyAccessToken } from "../lib/jwt.js";
+import { type Role, verifyAccessToken } from "../lib/jwt.js";
 
 export const requireAuth: RequestHandler = (req, res, next) => {
   const [type, token] = (req.headers.authorization ?? "").split(" ");
@@ -18,3 +18,14 @@ export const requireAuth: RequestHandler = (req, res, next) => {
 
   next();
 };
+
+export function requireRole(...roles: Role[]): RequestHandler {
+  return (_req, res, next) => {
+    if (!roles.includes(res.locals.user.role)) {
+      res.status(403).json({ message: "Accès refusé" });
+      return;
+    }
+
+    next();
+  };
+}
