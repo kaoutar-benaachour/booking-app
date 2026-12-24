@@ -8,7 +8,18 @@ describe("GET /docs", () => {
 
     expect(res.status).toBe(200);
     expect(res.body.openapi).toBe("3.1.0");
-    expect(Object.keys(res.body.paths)).toEqual(["/providers", "/providers/{id}"]);
+    expect(Object.keys(res.body.paths)).toEqual([
+      "/health",
+      "/auth/register",
+      "/auth/login",
+      "/auth/me",
+      "/auth/refresh",
+      "/auth/logout",
+      "/services",
+      "/services/{id}",
+      "/providers",
+      "/providers/{id}",
+    ]);
   });
 
   it("affiche la page Swagger UI", async () => {
