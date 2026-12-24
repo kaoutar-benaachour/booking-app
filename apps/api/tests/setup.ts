@@ -6,7 +6,7 @@ if (!process.env.DATABASE_URL?.endsWith("/booking_test")) {
 }
 
 beforeEach(async () => {
-  await prisma.$executeRaw`TRUNCATE "RefreshToken", "User", "Service" RESTART IDENTITY CASCADE`;
+  await prisma.$executeRaw`TRUNCATE "Provider", "RefreshToken", "User", "Service" RESTART IDENTITY CASCADE`;
 });
 
 afterAll(async () => {

@@ -32,6 +32,7 @@ model User {
   passwordHash String
   role         Role   @default(CLIENT)
   refreshTokens RefreshToken[]
+  provider      Provider?
 }
 
 model RefreshToken {
@@ -39,5 +40,14 @@ model RefreshToken {
   tokenHash String   @unique
   expiresAt DateTime
   userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Provider {
+  id        Int      @id @default(autoincrement())
+  specialty String
+  bio       String?
+  createdAt DateTime @default(now())
+  userId    Int      @unique
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
