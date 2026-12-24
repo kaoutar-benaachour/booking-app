@@ -1,0 +1,20 @@
+import request from "supertest";
+import { describe, expect, it } from "vitest";
+import { app } from "../src/app.js";
+
+describe("GET /docs", () => {
+  it("sert le document OpenAPI", async () => {
+    const res = await request(app).get("/docs/openapi.json");
+
+    expect(res.status).toBe(200);
+    expect(res.body.openapi).toBe("3.1.0");
+    expect(Object.keys(res.body.paths)).toEqual(["/providers", "/providers/{id}"]);
+  });
+
+  it("affiche la page Swagger UI", async () => {
+    const res = await request(app).get("/docs/");
+
+    expect(res.status).toBe(200);
+    expect(res.text).toContain("swagger-ui");
+  });
+});

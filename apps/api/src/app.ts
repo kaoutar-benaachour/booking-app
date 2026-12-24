@@ -1,5 +1,7 @@
 import cookieParser from "cookie-parser";
 import express from "express";
+import swaggerUi from "swagger-ui-express";
+import { openApiDocument } from "./docs/openapi.js";
 import { errorHandler } from "./middlewares/error.js";
 import { authRouter } from "./modules/auth/auth.routes.js";
 import { providersRouter } from "./modules/providers/providers.routes.js";
@@ -17,5 +19,9 @@ app.get("/health", (_req, res) => {
 app.use("/services", servicesRouter);
 app.use("/auth", authRouter);
 app.use("/providers", providersRouter);
+app.get("/docs/openapi.json", (_req, res) => {
+  res.json(openApiDocument);
+});
+app.use("/docs", swaggerUi.serve, swaggerUi.setup(openApiDocument));
 
 app.use(errorHandler);
