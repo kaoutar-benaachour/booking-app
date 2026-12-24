@@ -1,5 +1,9 @@
+import { z } from "zod";
 import { createDocument } from "zod-openapi";
+import { authPaths } from "../modules/auth/auth.docs.js";
 import { providersPaths } from "../modules/providers/providers.docs.js";
+import { servicesPaths } from "../modules/services/services.docs.js";
+import { json } from "./schemas.js";
 
 export const openApiDocument = createDocument({
   openapi: "3.1.0",
@@ -11,9 +15,21 @@ export const openApiDocument = createDocument({
   components: {
     securitySchemes: {
       bearerAuth: { type: "http", scheme: "bearer", bearerFormat: "JWT" },
+      refreshCookie: { type: "apiKey", in: "cookie", name: "refreshToken" },
     },
   },
   paths: {
+    "/health": {
+      get: {
+        tags: ["Système"],
+        summary: "Vérifie que l'API répond",
+        responses: {
+          200: { description: "OK", content: json(z.object({ status: z.literal("ok") })) },
+        },
+      },
+    },
+    ...authPaths,
+    ...servicesPaths,
     ...providersPaths,
   },
 });
