@@ -4,6 +4,7 @@ import swaggerUi from "swagger-ui-express";
 import { openApiDocument } from "./docs/openapi.js";
 import { errorHandler } from "./middlewares/error.js";
 import { authRouter } from "./modules/auth/auth.routes.js";
+import { availabilityRouter } from "./modules/availability/availability.routes.js";
 import { providersRouter } from "./modules/providers/providers.routes.js";
 import { servicesRouter } from "./modules/services/services.routes.js";
 
@@ -19,6 +20,7 @@ app.get("/health", (_req, res) => {
 app.use("/services", servicesRouter);
 app.use("/auth", authRouter);
 app.use("/providers", providersRouter);
+app.use("/providers", availabilityRouter);
 app.get("/docs/openapi.json", (_req, res) => {
   res.json(openApiDocument);
 });

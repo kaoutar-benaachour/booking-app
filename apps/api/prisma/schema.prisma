@@ -26,11 +26,11 @@ enum Role {
 }
 
 model User {
-  id           Int    @id @default(autoincrement())
-  name         String
-  email        String @unique   // pas deux comptes avec le même email
-  passwordHash String
-  role         Role   @default(CLIENT)
+  id            Int            @id @default(autoincrement())
+  name          String
+  email         String         @unique // pas deux comptes avec le même email
+  passwordHash  String
+  role          Role           @default(CLIENT)
   refreshTokens RefreshToken[]
   provider      Provider?
 }
@@ -44,10 +44,22 @@ model RefreshToken {
 }
 
 model Provider {
-  id        Int      @id @default(autoincrement())
-  specialty String
-  bio       String?
-  createdAt DateTime @default(now())
-  userId    Int      @unique
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id             Int            @id @default(autoincrement())
+  specialty      String
+  bio            String?
+  createdAt      DateTime       @default(now())
+  userId         Int            @unique
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  availabilities Availability[]
+}
+
+model Availability {
+  id           Int      @id @default(autoincrement())
+  dayOfWeek    Int
+  startMinutes Int
+  endMinutes   Int
+  providerId   Int
+  provider     Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  @@index([providerId])
 }
