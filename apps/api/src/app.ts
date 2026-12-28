@@ -7,6 +7,7 @@ import { authRouter } from "./modules/auth/auth.routes.js";
 import { availabilityRouter } from "./modules/availability/availability.routes.js";
 import { providersRouter } from "./modules/providers/providers.routes.js";
 import { servicesRouter } from "./modules/services/services.routes.js";
+import { slotsRouter } from "./modules/slots/slots.routes.js";
 
 export const app = express();
 
@@ -21,6 +22,7 @@ app.use("/services", servicesRouter);
 app.use("/auth", authRouter);
 app.use("/providers", providersRouter);
 app.use("/providers", availabilityRouter);
+app.use("/providers", slotsRouter);
 app.get("/docs/openapi.json", (_req, res) => {
   res.json(openApiDocument);
 });

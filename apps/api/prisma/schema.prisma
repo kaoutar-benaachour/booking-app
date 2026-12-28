@@ -47,6 +47,7 @@ model Provider {
   id             Int            @id @default(autoincrement())
   specialty      String
   bio            String?
+  timeZone  String
   createdAt      DateTime       @default(now())
   userId         Int            @unique
   user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
