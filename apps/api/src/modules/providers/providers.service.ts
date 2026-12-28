@@ -6,6 +6,7 @@ const publicProvider = {
   id: true,
   specialty: true,
   bio: true,
+  timeZone: true,
   user: { select: { name: true } },
 } satisfies Prisma.ProviderSelect;
 

@@ -8,6 +8,7 @@ const providerSchema = z
     id: z.number().int(),
     specialty: z.string(),
     bio: z.string().nullable(),
+    timeZone: z.string().meta({ example: "Africa/Casablanca" }),
     user: z.object({ name: z.string() }),
   })
   .meta({ id: "Provider" });

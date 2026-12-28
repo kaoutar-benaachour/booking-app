@@ -5,7 +5,11 @@ import { prisma } from "../src/lib/prisma.js";
 import { tokenFor } from "./helpers.js";
 
 const doctor = { name: "Dr Sara", email: "sara@test.com", password: "motdepasse123" };
-const profile = { specialty: "Cardiologie", bio: "15 ans d'expérience" };
+const profile = {
+  specialty: "Cardiologie",
+  bio: "15 ans d'expérience",
+  timeZone: "Africa/Casablanca",
+};
 
 async function registerDoctor() {
   const res = await request(app).post("/auth/register").send(doctor);
@@ -80,6 +84,16 @@ describe("POST /providers", () => {
     const res = await postProvider(token, { userId, specialty: "" });
 
     expect(res.status).toBe(400);
+  });
+
+  it("refuse un fuseau qui n'est pas un nom IANA (400)", async () => {
+    const userId = await registerDoctor();
+    const token = await tokenFor("ADMIN");
+
+    const res = await postProvider(token, { userId, ...profile, timeZone: "+01:00" });
+
+    expect(res.status).toBe(400);
+    expect(res.body.errors[0].path).toEqual(["timeZone"]);
   });
 });
 

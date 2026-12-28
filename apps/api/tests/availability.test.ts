@@ -11,7 +11,7 @@ async function doctorToken() {
   const token = await tokenFor("PROVIDER");
   const user = await prisma.user.findUniqueOrThrow({ where: { email: "provider@test.com" } });
   const provider = await prisma.provider.create({
-    data: { userId: user.id, specialty: "Cardiologie" },
+    data: { userId: user.id, specialty: "Cardiologie", timeZone: "Europe/Paris" },
   });
   return { token, providerId: provider.id };
 }
