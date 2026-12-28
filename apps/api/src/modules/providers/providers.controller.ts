@@ -1,9 +1,7 @@
 import type { Request, Response } from "express";
-import { z } from "zod";
+import { idSchema } from "../../lib/params.js";
 import { createProviderSchema } from "./providers.schema.js";
 import { createProvider, findProviderById, listProviders } from "./providers.service.js";
-
-const idSchema = z.coerce.number().int().positive();
 
 export async function getProviders(_req: Request, res: Response) {
   res.json(await listProviders());

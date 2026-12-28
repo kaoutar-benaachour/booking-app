@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import { z } from "zod";
+import { idSchema } from "../../lib/params.js";
 import { createServiceSchema } from "./services.schema.js";
 import {
   createService,
@@ -25,9 +25,6 @@ export async function addService(req: Request, res: Response) {
   const service = await createService(result.data);
   res.status(201).json(service); // 201 = créé
 }
-
-// l'URL contient du texte : on le convertit en nombre
-const idSchema = z.coerce.number().int().positive();
 
 export async function getService(req: Request, res: Response) {
   const id = idSchema.parse(req.params.id);
