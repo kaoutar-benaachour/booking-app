@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { createDocument } from "zod-openapi";
+import { appointmentsPaths } from "../modules/appointments/appointments.docs.js";
 import { authPaths } from "../modules/auth/auth.docs.js";
 import { availabilityPaths } from "../modules/availability/availability.docs.js";
 import { providersPaths } from "../modules/providers/providers.docs.js";
@@ -35,5 +36,6 @@ export const openApiDocument = createDocument({
     ...providersPaths,
     ...availabilityPaths,
     ...slotsPaths,
+    ...appointmentsPaths,
   },
 });

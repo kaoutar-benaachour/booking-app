@@ -10,6 +10,7 @@ export const bookingSchema = z.object({
       offset: true,
       error: "Date et heure attendues, par exemple 2099-01-05T09:00:00+01:00",
     })
+    .meta({ example: "2099-01-05T09:00:00+01:00" })
     .transform((value) => Temporal.Instant.from(value)),
 });
 
