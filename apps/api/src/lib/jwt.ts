@@ -1,11 +1,10 @@
-import "dotenv/config";
 import jwt from "jsonwebtoken";
 import { z } from "zod";
+import { env } from "./env.js";
 
 export type Role = "CLIENT" | "PROVIDER" | "ADMIN";
 
-const secret = process.env.JWT_SECRET ?? "";
-if (!secret) throw new Error("JWT_SECRET est manquant dans .env");
+const secret = env.JWT_SECRET;
 
 export function createAccessToken(user: { id: number; role: string }) {
   return jwt.sign({ role: user.role }, secret, {

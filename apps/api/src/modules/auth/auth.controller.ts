@@ -1,4 +1,5 @@
 import type { Request, Response } from "express";
+import { env } from "../../lib/env.js";
 import { createAccessToken } from "../../lib/jwt.js";
 import { loginSchema, registerSchema } from "./auth.schema.js";
 import {
@@ -28,7 +29,7 @@ export async function loginUser(req: Request, res: Response) {
   const refreshToken = await createRefreshToken(user.id);
   res.cookie("refreshToken", refreshToken, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure: env.NODE_ENV === "production",
     sameSite: "strict",
     path: "/auth",
     maxAge: REFRESH_TOKEN_DURATION,
