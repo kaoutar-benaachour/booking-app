@@ -1,7 +1,10 @@
 import cookieParser from "cookie-parser";
+import cors from "cors";
 import express from "express";
+import helmet from "helmet";
 import swaggerUi from "swagger-ui-express";
 import { openApiDocument } from "./docs/openapi.js";
+import { env } from "./lib/env.js";
 import { errorHandler } from "./middlewares/error.js";
 import {
   appointmentsRouter,
@@ -15,6 +18,15 @@ import { slotsRouter } from "./modules/slots/slots.routes.js";
 
 export const app = express();
 
+// en-têtes HTTP de sécurité ; le passage forcé en https seulement en production (en local on est en http)
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: { upgradeInsecureRequests: env.NODE_ENV === "production" ? [] : null },
+    },
+  }),
+);
+app.use(cors({ origin: env.CORS_ORIGINS, credentials: true })); // credentials : autorise le cookie du refresh token
 app.use(express.json());
 app.use(cookieParser()); // remplit req.cookies
 
