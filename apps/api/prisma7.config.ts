@@ -9,6 +9,7 @@ export default defineConfig({
     path: "prisma/migrations",
   },
   datasource: {
-    url: process.env.DATABASE_URL,
+    // les migrations passent par une connexion directe (DIRECT_URL en production), pas par le pooler
+    url: process.env.DIRECT_URL ?? process.env.DATABASE_URL,
   },
 });
