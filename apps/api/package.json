@@ -14,7 +14,7 @@
     "format": "biome check --write .",
     "create-admin": "tsx src/scripts/create-admin.ts",
     "seed:demo": "tsx src/scripts/seed-demo.ts",
-    "vercel-build": "prisma generate && prisma migrate deploy"
+    "vercel-build": "prisma generate && if [ \"$VERCEL_ENV\" = \"production\" ]; then prisma migrate deploy; else echo \"Aperçu : migrations ignorées\"; fi"
   },
   "keywords": [],
   "author": "",

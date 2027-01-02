@@ -103,6 +103,6 @@ La CI GitHub Actions lance les trois à chaque pull request.
 | `JWT_SECRET` | secret propre à la production |
 | `NODE_ENV` | `production` |
 
-Le script `vercel-build` génère le client Prisma puis lance `prisma migrate deploy`. Les déploiements de prévisualisation des pull requests utilisent la même base.
+Le script `vercel-build` génère le client Prisma, puis lance `prisma migrate deploy` **uniquement pour la production** (`VERCEL_ENV=production`) : une pull request ne modifie jamais la base avant d'être mergée. Pour laisser à Neon le temps de sortir de veille, `DIRECT_URL` se termine par `&connect_timeout=30`.
 
 **Limite connue :** le rate limiting est gardé en mémoire ; en serverless, chaque instance a son propre compteur, la limite est donc approximative.
