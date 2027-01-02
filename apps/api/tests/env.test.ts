@@ -8,7 +8,12 @@ const valid = {
 
 describe("envSchema", () => {
   it("accepte une configuration valide et applique les valeurs par défaut", () => {
-    expect(envSchema.parse(valid)).toEqual({ ...valid, NODE_ENV: "development", PORT: 3000 });
+    expect(envSchema.parse(valid)).toEqual({
+      ...valid,
+      NODE_ENV: "development",
+      PORT: 3000,
+      CORS_ORIGINS: ["http://localhost:5173"],
+    });
   });
 
   it("convertit PORT en nombre", () => {
@@ -28,5 +33,11 @@ describe("envSchema", () => {
 
   it("refuse un NODE_ENV inconnu", () => {
     expect(envSchema.safeParse({ ...valid, NODE_ENV: "prod" }).success).toBe(false);
+  });
+
+  it("découpe CORS_ORIGINS en liste", () => {
+    const env = envSchema.parse({ ...valid, CORS_ORIGINS: "https://a.com, https://b.com" });
+
+    expect(env.CORS_ORIGINS).toEqual(["https://a.com", "https://b.com"]);
   });
 });
