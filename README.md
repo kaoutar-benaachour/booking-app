@@ -34,7 +34,14 @@ Dans Swagger : `POST /auth/login`, copier l'`accessToken`, puis cliquer sur **Au
 
 ## Stack
 
-Node.js, Express 5, TypeScript, PostgreSQL, Prisma, Zod, Vitest, Supertest, Biome, GitHub Actions, Vercel, Neon.
+Node.js, Express 5, TypeScript, PostgreSQL, Prisma, Zod, Vitest, Supertest, Biome, GitHub Actions, Vercel, Neon. Frontend : voir plus bas.
+
+## Structure
+
+| Dossier | Contenu |
+|---|---|
+| `apps/api` | API REST (Express, Prisma) |
+| `apps/web` | Frontend MediSlot (React, interface en anglais) |
 
 ## Lancer l'API
 
@@ -61,6 +68,18 @@ Pour ajouter les données de démonstration (services, médecins, horaires, comp
     npm run seed:demo
 
 Le script peut être relancé sans créer de doublons.
+
+## Lancer le frontend
+
+Avec l'API lancée sur le port 3000 :
+
+    cd apps/web
+    npm install
+    npm run dev
+
+Le frontend est servi sur http://localhost:5173. Il appelle l'API via `/api` : le proxy de Vite (en local) et une réécriture Vercel (en production) transmettent ces requêtes à l'API, si bien que le navigateur ne voit qu'un seul site.
+
+Stack : React 19, TypeScript, Vite, Tailwind CSS, shadcn/ui, React Router, TanStack Query, Vitest, Testing Library.
 
 ## Variables d'environnement
 
@@ -92,7 +111,7 @@ Elles sont vérifiées au démarrage (`src/lib/env.ts`).
     npm run lint       # Biome
     npm run typecheck  # TypeScript
 
-La CI GitHub Actions lance les trois à chaque pull request.
+La CI GitHub Actions lance ces vérifications pour l'API et le frontend (avec son build) à chaque pull request.
 
 ## Déploiement
 
