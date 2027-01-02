@@ -9,6 +9,19 @@ API de réservation de rendez-vous médicaux : les médecins publient leurs hora
 
 Hébergée sur Vercel (région Frankfurt), base PostgreSQL sur Neon. Chaque merge sur `main` redéploie automatiquement l'API et applique les migrations.
 
+### Comptes de démonstration
+
+Mot de passe commun : `demo-booking-2027`
+
+| Rôle | Email |
+|---|---|
+| Patient | `patient@demo.example.com` |
+| Médecin (Casablanca) | `salma.bennani@demo.example.com` |
+| Médecin (Paris) | `claire.martin@demo.example.com` |
+| Médecin (Toronto) | `emily.carter@demo.example.com` |
+
+Dans Swagger : `POST /auth/login`, copier l'`accessToken`, puis cliquer sur **Authorize**.
+
 ## Fonctionnalités
 
 - Inscription, connexion, renouvellement de session et déconnexion (JWT + refresh token)
@@ -42,6 +55,12 @@ Avant `npm run dev`, remplis `JWT_SECRET` dans `.env` : l'API refuse de démarre
 Pour créer le compte administrateur (à partir des variables `ADMIN_*` de `.env`) :
 
     npm run create-admin
+
+Pour ajouter les données de démonstration (services, médecins, horaires, comptes de démo) :
+
+    npm run seed:demo
+
+Le script peut être relancé sans créer de doublons.
 
 ## Variables d'environnement
 
@@ -84,6 +103,6 @@ La CI GitHub Actions lance les trois à chaque pull request.
 | `JWT_SECRET` | secret propre à la production |
 | `NODE_ENV` | `production` |
 
-Le script `vercel-build` génère le client Prisma puis lance `prisma migrate deploy`. Les déploiements de prévisualisation des pull requests utilisent la même base.
+Le script `vercel-build` génère le client Prisma, puis lance `prisma migrate deploy` **uniquement pour la production** (`VERCEL_ENV=production`) : une pull request ne modifie jamais la base avant d'être mergée. Pour laisser à Neon le temps de sortir de veille, `DIRECT_URL` se termine par `&connect_timeout=30`.
 
 **Limite connue :** le rate limiting est gardé en mémoire ; en serverless, chaque instance a son propre compteur, la limite est donc approximative.
