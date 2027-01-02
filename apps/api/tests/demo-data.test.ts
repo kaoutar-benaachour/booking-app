@@ -60,4 +60,17 @@ describe("seedDemo", () => {
     const after = await prisma.user.findUniqueOrThrow({ where: { email: DEMO_PATIENT_EMAIL } });
     expect(after.passwordHash).toBe(before.passwordHash);
   });
+
+  it("renomme un service de démo qui porte encore son ancien nom français", async () => {
+    const old = await prisma.service.create({
+      data: { name: "Consultation générale", durationMinutes: 30, price: 25000 },
+    });
+
+    await seedDemo();
+
+    expect(await prisma.service.findUnique({ where: { id: old.id } })).toMatchObject({
+      name: "General consultation",
+    });
+    expect(await prisma.service.count()).toBe(4);
+  });
 });
