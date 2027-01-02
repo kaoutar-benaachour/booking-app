@@ -2,8 +2,8 @@ import cookieParser from "cookie-parser";
 import cors from "cors";
 import express from "express";
 import helmet from "helmet";
-import swaggerUi from "swagger-ui-express";
 import { openApiDocument } from "./docs/openapi.js";
+import { swaggerPageRouter } from "./docs/swagger-page.js";
 import { env } from "./lib/env.js";
 import { errorHandler } from "./middlewares/error.js";
 import {
@@ -18,11 +18,17 @@ import { slotsRouter } from "./modules/slots/slots.routes.js";
 
 export const app = express();
 
+// derrière le proxy de l'hébergeur, la vraie IP du client est dans l'en-tête X-Forwarded-For
+if (env.NODE_ENV === "production") app.set("trust proxy", 1);
+
 // en-têtes HTTP de sécurité ; le passage forcé en https seulement en production (en local on est en http)
 app.use(
   helmet({
     contentSecurityPolicy: {
-      directives: { upgradeInsecureRequests: env.NODE_ENV === "production" ? [] : null },
+      directives: {
+        scriptSrc: ["'self'", "https://cdn.jsdelivr.net"], // Swagger UI
+        upgradeInsecureRequests: env.NODE_ENV === "production" ? [] : null,
+      },
     },
   }),
 );
@@ -44,6 +50,8 @@ app.use("/appointments", appointmentsRouter);
 app.get("/docs/openapi.json", (_req, res) => {
   res.json(openApiDocument);
 });
-app.use("/docs", swaggerUi.serve, swaggerUi.setup(openApiDocument));
+app.use("/docs", swaggerPageRouter);
 
 app.use(errorHandler);
+
+export default app; // Vercel cherche l'application dans l'export par défaut

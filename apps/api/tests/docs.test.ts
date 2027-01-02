@@ -35,4 +35,29 @@ describe("GET /docs", () => {
     expect(res.status).toBe(200);
     expect(res.text).toContain("swagger-ui");
   });
+
+  it("sert la page Swagger, avec les fichiers du CDN vérifiés par leur empreinte", async () => {
+    const res = await request(app).get("/docs");
+
+    expect(res.status).toBe(200);
+    expect(res.type).toBe("text/html");
+    expect(res.text).toContain('src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@');
+    expect(res.text).toMatch(/integrity="sha384-/);
+    expect(res.text).toContain('src="/docs/init.js"');
+  });
+
+  it("sert le script de démarrage de Swagger", async () => {
+    const res = await request(app).get("/docs/init.js");
+
+    expect(res.type).toBe("text/javascript");
+    expect(res.text).toContain('url: "/docs/openapi.json"');
+  });
+
+  it("autorise le CDN dans la politique de sécurité du contenu", async () => {
+    const res = await request(app).get("/docs");
+
+    expect(res.headers["content-security-policy"]).toContain(
+      "script-src 'self' https://cdn.jsdelivr.net",
+    );
+  });
 });
