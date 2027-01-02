@@ -2,6 +2,13 @@
 
 API de réservation de rendez-vous médicaux : les médecins publient leurs horaires, les patients réservent un créneau libre, et chacun peut consulter ou annuler ses rendez-vous.
 
+## En ligne
+
+- Documentation interactive : https://booking-app-one-omega.vercel.app/docs
+- État de l'API : https://booking-app-one-omega.vercel.app/health
+
+Hébergée sur Vercel (région Frankfurt), base PostgreSQL sur Neon. Chaque merge sur `main` redéploie automatiquement l'API et applique les migrations.
+
 ## Fonctionnalités
 
 - Inscription, connexion, renouvellement de session et déconnexion (JWT + refresh token)
@@ -14,7 +21,7 @@ API de réservation de rendez-vous médicaux : les médecins publient leurs hora
 
 ## Stack
 
-Node.js, Express 5, TypeScript, PostgreSQL, Prisma, Zod, Vitest, Supertest, Biome, GitHub Actions.
+Node.js, Express 5, TypeScript, PostgreSQL, Prisma, Zod, Vitest, Supertest, Biome, GitHub Actions, Vercel, Neon.
 
 ## Lancer l'API
 
@@ -67,3 +74,16 @@ Elles sont vérifiées au démarrage (`src/lib/env.ts`).
     npm run typecheck  # TypeScript
 
 La CI GitHub Actions lance les trois à chaque pull request.
+
+## Déploiement
+
+| Variable Vercel | Valeur |
+|---|---|
+| `DATABASE_URL` | URL Neon avec pooling (`-pooler`), utilisée par l'API |
+| `DIRECT_URL` | URL Neon directe, utilisée par les migrations |
+| `JWT_SECRET` | secret propre à la production |
+| `NODE_ENV` | `production` |
+
+Le script `vercel-build` génère le client Prisma puis lance `prisma migrate deploy`. Les déploiements de prévisualisation des pull requests utilisent la même base.
+
+**Limite connue :** le rate limiting est gardé en mémoire ; en serverless, chaque instance a son propre compteur, la limite est donc approximative.
