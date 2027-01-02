@@ -31,7 +31,7 @@ export async function loginUser(req: Request, res: Response) {
     httpOnly: true,
     secure: env.NODE_ENV === "production",
     sameSite: "strict",
-    path: "/auth",
+    path: "/", // le frontend l'envoie à /api/auth/refresh, l'API directement à /auth/refresh
     maxAge: REFRESH_TOKEN_DURATION,
   });
 
@@ -58,6 +58,6 @@ export async function logoutUser(req: Request, res: Response) {
   const token = req.cookies.refreshToken;
   if (typeof token === "string") await deleteRefreshToken(token);
 
-  res.clearCookie("refreshToken", { path: "/auth" });
+  res.clearCookie("refreshToken", { path: "/" });
   res.status(204).send();
 }
