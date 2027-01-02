@@ -43,3 +43,47 @@ describe("CORS", () => {
     expect(res.headers["access-control-allow-methods"]).toContain("POST");
   });
 });
+
+describe("limitation des tentatives (rate limiting)", () => {
+  const wrong = { email: "ali@test.com", password: "mauvais-mot-de-passe" };
+
+  it("bloque après 10 tentatives de connexion (429)", async () => {
+    for (let i = 0; i < 10; i++) {
+      const res = await request(app).post("/auth/login").send(wrong);
+      expect(res.status).toBe(401);
+    }
+
+    const res = await request(app).post("/auth/login").send(wrong);
+
+    expect(res.status).toBe(429);
+    expect(res.body.message).toBe("Trop de tentatives, réessayez dans 15 minutes");
+  });
+
+  it("compte aussi les inscriptions", async () => {
+    for (let i = 0; i < 10; i++) {
+      await request(app).post("/auth/login").send(wrong);
+    }
+
+    const res = await request(app)
+      .post("/auth/register")
+      .send({ name: "Ali", email: "ali@test.com", password: "motdepasse123" });
+
+    expect(res.status).toBe(429);
+  });
+
+  it("indique au client combien de tentatives il lui reste", async () => {
+    const res = await request(app).post("/auth/login").send(wrong);
+
+    expect(res.headers.ratelimit).toContain("r=9");
+  });
+
+  it("ne limite pas les autres routes", async () => {
+    for (let i = 0; i < 11; i++) {
+      await request(app).post("/auth/login").send(wrong);
+    }
+
+    const res = await request(app).get("/health");
+
+    expect(res.status).toBe(200);
+  });
+});
