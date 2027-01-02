@@ -23,6 +23,9 @@ describe("GET /docs", () => {
       "/providers/me/availability",
       "/providers/{id}/slots",
       "/appointments",
+      "/appointments/me",
+      "/appointments/{id}/cancel",
+      "/providers/me/appointments",
     ]);
   });
 

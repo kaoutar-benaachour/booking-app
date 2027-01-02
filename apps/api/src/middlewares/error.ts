@@ -1,7 +1,10 @@
 import type { ErrorRequestHandler } from "express";
 import { z } from "zod";
 import { Prisma } from "../generated/prisma/client.js";
-import { SlotUnavailableError } from "../modules/appointments/appointments.service.js";
+import {
+  NotCancellableError,
+  SlotUnavailableError,
+} from "../modules/appointments/appointments.service.js";
 
 // PostgreSQL a refusé la ligne à cause de la contrainte "Appointment_no_overlap"
 function isOverlapError(err: unknown) {
@@ -22,6 +25,8 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     res.status(409).json({ message: "Cette valeur existe déjà" });
   } else if (err instanceof SlotUnavailableError || isOverlapError(err)) {
     res.status(409).json({ message: "Ce créneau n'est pas disponible" });
+  } else if (err instanceof NotCancellableError) {
+    res.status(409).json({ message: "Ce rendez-vous est déjà annulé ou passé" });
   } else {
     console.error(err);
     res.status(500).json({ message: "Erreur interne" });
