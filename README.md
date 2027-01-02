@@ -9,6 +9,19 @@ API de réservation de rendez-vous médicaux : les médecins publient leurs hora
 
 Hébergée sur Vercel (région Frankfurt), base PostgreSQL sur Neon. Chaque merge sur `main` redéploie automatiquement l'API et applique les migrations.
 
+### Comptes de démonstration
+
+Mot de passe commun : `demo-booking-2027`
+
+| Rôle | Email |
+|---|---|
+| Patient | `patient@demo.example.com` |
+| Médecin (Casablanca) | `salma.bennani@demo.example.com` |
+| Médecin (Paris) | `claire.martin@demo.example.com` |
+| Médecin (Toronto) | `emily.carter@demo.example.com` |
+
+Dans Swagger : `POST /auth/login`, copier l'`accessToken`, puis cliquer sur **Authorize**.
+
 ## Fonctionnalités
 
 - Inscription, connexion, renouvellement de session et déconnexion (JWT + refresh token)
@@ -42,6 +55,12 @@ Avant `npm run dev`, remplis `JWT_SECRET` dans `.env` : l'API refuse de démarre
 Pour créer le compte administrateur (à partir des variables `ADMIN_*` de `.env`) :
 
     npm run create-admin
+
+Pour ajouter les données de démonstration (services, médecins, horaires, comptes de démo) :
+
+    npm run seed:demo
+
+Le script peut être relancé sans créer de doublons.
 
 ## Variables d'environnement
 
