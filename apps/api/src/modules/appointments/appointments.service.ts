@@ -62,7 +62,30 @@ export async function listPatientAppointments(patientId: number) {
     },
   });
 
-  // à venir d'abord (le plus proche en premier), puis les passés (le plus récent en premier)
+  return upcomingFirst(appointments);
+}
+
+export async function listProviderAppointments(userId: number) {
+  const appointments = await prisma.appointment.findMany({
+    // filtre sur une relation : les rendez-vous dont le médecin appartient à ce compte
+    where: { provider: { userId } },
+    orderBy: { startsAt: "asc" },
+    select: {
+      id: true,
+      startsAt: true,
+      endsAt: true,
+      status: true,
+      patient: { select: { id: true, name: true } },
+      service: { select: { id: true, name: true, durationMinutes: true } },
+    },
+  });
+
+  return upcomingFirst(appointments);
+}
+
+// reçoit des rendez-vous triés du plus ancien au plus récent ;
+// renvoie ceux à venir (le plus proche en premier), puis les passés (le plus récent en premier)
+function upcomingFirst<T extends { startsAt: Date }>(appointments: T[]): T[] {
   const now = new Date();
   const upcoming = appointments.filter((a) => a.startsAt >= now);
   const past = appointments.filter((a) => a.startsAt < now).reverse();
