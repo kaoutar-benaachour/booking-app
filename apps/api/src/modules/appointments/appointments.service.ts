@@ -45,3 +45,26 @@ export async function bookAppointment(
     },
   });
 }
+
+export async function listPatientAppointments(patientId: number) {
+  const appointments = await prisma.appointment.findMany({
+    where: { patientId },
+    orderBy: { startsAt: "asc" },
+    select: {
+      id: true,
+      startsAt: true,
+      endsAt: true,
+      status: true,
+      provider: {
+        select: { id: true, specialty: true, timeZone: true, user: { select: { name: true } } },
+      },
+      service: { select: { id: true, name: true, durationMinutes: true, price: true } },
+    },
+  });
+
+  // à venir d'abord (le plus proche en premier), puis les passés (le plus récent en premier)
+  const now = new Date();
+  const upcoming = appointments.filter((a) => a.startsAt >= now);
+  const past = appointments.filter((a) => a.startsAt < now).reverse();
+  return [...upcoming, ...past];
+}
