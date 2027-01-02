@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { requireAuth, requireRole } from "../../middlewares/auth.js";
 import {
+  cancelMyAppointment,
   createAppointment,
   getMyAppointments,
   getProviderAppointments,
@@ -10,6 +11,12 @@ export const appointmentsRouter = Router();
 
 appointmentsRouter.post("/", requireAuth, requireRole("CLIENT"), createAppointment);
 appointmentsRouter.get("/me", requireAuth, requireRole("CLIENT"), getMyAppointments);
+appointmentsRouter.patch(
+  "/:id/cancel",
+  requireAuth,
+  requireRole("CLIENT", "PROVIDER"),
+  cancelMyAppointment,
+);
 
 // monté sur /providers, à côté des autres routes des médecins
 export const providerAppointmentsRouter = Router();

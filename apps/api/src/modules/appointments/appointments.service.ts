@@ -3,6 +3,17 @@ import { listSlots } from "../slots/slots.service.js";
 import type { Booking } from "./appointments.schema.js";
 
 export class SlotUnavailableError extends Error {}
+export class NotCancellableError extends Error {}
+
+// les champs renvoyés pour un rendez-vous (réservation et annulation)
+const appointmentFields = {
+  id: true,
+  startsAt: true,
+  endsAt: true,
+  status: true,
+  providerId: true,
+  serviceId: true,
+} as const;
 
 export async function bookAppointment(
   patientId: number,
@@ -35,14 +46,7 @@ export async function bookAppointment(
       startsAt: new Date(startsAt.epochMilliseconds),
       endsAt: new Date(endsAt.epochMilliseconds),
     },
-    select: {
-      id: true,
-      startsAt: true,
-      endsAt: true,
-      status: true,
-      providerId: true,
-      serviceId: true,
-    },
+    select: appointmentFields,
   });
 }
 
@@ -81,6 +85,28 @@ export async function listProviderAppointments(userId: number) {
   });
 
   return upcomingFirst(appointments);
+}
+
+// seul le patient ou le médecin du rendez-vous peut l'annuler
+export async function cancelAppointment(userId: number, appointmentId: number) {
+  // pas à moi ? même réponse que s'il n'existait pas (404) : on ne révèle rien
+  const appointment = await prisma.appointment.findFirstOrThrow({
+    where: {
+      id: appointmentId,
+      OR: [{ patientId: userId }, { provider: { userId } }],
+    },
+    select: { status: true, startsAt: true },
+  });
+
+  if (appointment.status === "CANCELLED" || appointment.startsAt <= new Date()) {
+    throw new NotCancellableError();
+  }
+
+  return prisma.appointment.update({
+    where: { id: appointmentId },
+    data: { status: "CANCELLED" },
+    select: appointmentFields,
+  });
 }
 
 // reçoit des rendez-vous triés du plus ancien au plus récent ;

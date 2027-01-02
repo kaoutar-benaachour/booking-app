@@ -1,7 +1,9 @@
 import type { Request, Response } from "express";
+import { idSchema } from "../../lib/params.js";
 import { bookingSchema } from "./appointments.schema.js";
 import {
   bookAppointment,
+  cancelAppointment,
   listPatientAppointments,
   listProviderAppointments,
 } from "./appointments.service.js";
@@ -17,4 +19,9 @@ export async function getMyAppointments(_req: Request, res: Response) {
 
 export async function getProviderAppointments(_req: Request, res: Response) {
   res.json(await listProviderAppointments(res.locals.user.id));
+}
+
+export async function cancelMyAppointment(req: Request, res: Response) {
+  const id = idSchema.parse(req.params.id);
+  res.json(await cancelAppointment(res.locals.user.id, id));
 }
