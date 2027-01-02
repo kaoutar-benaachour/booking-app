@@ -3,6 +3,7 @@ import express from "express";
 import swaggerUi from "swagger-ui-express";
 import { openApiDocument } from "./docs/openapi.js";
 import { errorHandler } from "./middlewares/error.js";
+import { appointmentsRouter } from "./modules/appointments/appointments.routes.js";
 import { authRouter } from "./modules/auth/auth.routes.js";
 import { availabilityRouter } from "./modules/availability/availability.routes.js";
 import { providersRouter } from "./modules/providers/providers.routes.js";
@@ -23,6 +24,7 @@ app.use("/auth", authRouter);
 app.use("/providers", providersRouter);
 app.use("/providers", availabilityRouter);
 app.use("/providers", slotsRouter);
+app.use("/appointments", appointmentsRouter);
 app.get("/docs/openapi.json", (_req, res) => {
   res.json(openApiDocument);
 });

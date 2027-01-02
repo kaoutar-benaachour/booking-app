@@ -11,6 +11,7 @@ function slots(overrides: Partial<GenerateSlotsInput> = {}) {
     durationMinutes: 30,
     availabilities: [{ dayOfWeek: 1, startMinutes: 540, endMinutes: 630 }],
     now: longAgo,
+    booked: [],
     ...overrides,
   });
 }
@@ -77,4 +78,20 @@ describe("generateSlots", () => {
 
     expect(result).toEqual(["2027-01-04T09:30:00+01:00", "2027-01-04T10:00:00+01:00"]);
   });
+
+  it("exclut un créneau déjà réservé, mais garde ses voisins qui le touchent", () => {
+    const booked = [period("2027-01-04T09:30:00+01:00", "2027-01-04T10:00:00+01:00")];
+
+    expect(slots({ booked })).toEqual(["2027-01-04T09:00:00+01:00", "2027-01-04T10:00:00+01:00"]);
+  });
+
+  it("exclut tous les créneaux qui chevauchent un rendez-vous", () => {
+    const booked = [period("2027-01-04T09:15:00+01:00", "2027-01-04T09:45:00+01:00")];
+
+    expect(slots({ booked })).toEqual(["2027-01-04T10:00:00+01:00"]);
+  });
 });
+
+function period(start: string, end: string) {
+  return { startsAt: Temporal.Instant.from(start), endsAt: Temporal.Instant.from(end) };
+}
