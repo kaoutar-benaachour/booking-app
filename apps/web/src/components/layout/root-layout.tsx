@@ -5,6 +5,7 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/s
 import { APP_NAME } from "@/lib/config";
 import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
+import { UserMenu } from "./user-menu";
 
 const links = [{ to: "/doctors", label: "Doctors" }];
 
@@ -30,23 +31,26 @@ export function RootLayout() {
             ))}
           </nav>
 
-          <Sheet>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="sm:hidden" aria-label="Open menu">
-                <Menu />
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="right" className="p-6">
-              <SheetTitle>Menu</SheetTitle>
-              <nav className="mt-6 flex flex-col gap-4" aria-label="Mobile">
-                {links.map((link) => (
-                  <NavLink key={link.to} to={link.to} className={navClass}>
-                    {link.label}
-                  </NavLink>
-                ))}
-              </nav>
-            </SheetContent>
-          </Sheet>
+          <div className="flex items-center gap-2">
+            <UserMenu />
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon" className="sm:hidden" aria-label="Open menu">
+                  <Menu />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="right" className="p-6">
+                <SheetTitle>Menu</SheetTitle>
+                <nav className="mt-6 flex flex-col gap-4" aria-label="Mobile">
+                  {links.map((link) => (
+                    <NavLink key={link.to} to={link.to} className={navClass}>
+                      {link.label}
+                    </NavLink>
+                  ))}
+                </nav>
+              </SheetContent>
+            </Sheet>
+          </div>
         </div>
       </header>
 

@@ -49,6 +49,8 @@ describe("POST /auth/login", () => {
       role: "CLIENT",
     });
     expect(res.headers["set-cookie"][0]).toContain("HttpOnly");
+    expect(res.headers["set-cookie"][0]).toContain("Path=/;");
+    expect(res.headers["set-cookie"][0]).toContain("SameSite=Strict");
   });
 
   it("accepte l'email en majuscules", async () => {

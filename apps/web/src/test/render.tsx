@@ -9,16 +9,28 @@ export function renderAt(url: string) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const router = createMemoryRouter(routes, { initialEntries: [url] });
 
-  return render(
+  const view = render(
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
     </QueryClientProvider>,
   );
+  return { ...view, router };
 }
 
-// remplace fetch : chaque appel renvoie la réponse donnée
-export function mockFetch(status: number, body?: unknown) {
-  return vi
-    .spyOn(globalThis, "fetch")
-    .mockResolvedValue(new Response(body === undefined ? null : JSON.stringify(body), { status }));
+type Reply = { status: number; body?: unknown };
+type Handler = Reply | ((init: RequestInit) => Reply);
+
+// un faux serveur : chaque appel à fetch reçoit la réponse prévue pour « MÉTHODE /chemin »
+// par défaut, aucune session (le renouvellement répond 401)
+export function mockApi(handlers: Record<string, Handler>) {
+  const all: Record<string, Handler> = { "POST /api/auth/refresh": { status: 401 }, ...handlers };
+
+  return vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init = {}) => {
+    const key = `${init.method ?? "GET"} ${String(input)}`;
+    const handler = all[key];
+    if (!handler) throw new Error(`Requête inattendue dans le test : ${key}`);
+
+    const { status, body } = typeof handler === "function" ? handler(init) : handler;
+    return new Response(body === undefined ? null : JSON.stringify(body), { status });
+  });
 }
