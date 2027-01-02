@@ -11,10 +11,26 @@ export const DEMO_PATIENT_EMAIL = "patient@demo.example.com";
 type Range = { dayOfWeek: number; start: string; end: string };
 
 const services = [
-  { name: "Consultation générale", durationMinutes: 30, price: 25000 },
-  { name: "Consultation spécialisée", durationMinutes: 45, price: 40000 },
-  { name: "Téléconsultation", durationMinutes: 20, price: 20000 },
-  { name: "Bilan complet", durationMinutes: 60, price: 60000 },
+  // previousName : le nom français des premières versions, renommé au lieu d'être dupliqué
+  {
+    name: "General consultation",
+    previousName: "Consultation générale",
+    durationMinutes: 30,
+    price: 25000,
+  },
+  {
+    name: "Specialist consultation",
+    previousName: "Consultation spécialisée",
+    durationMinutes: 45,
+    price: 40000,
+  },
+  {
+    name: "Video consultation",
+    previousName: "Téléconsultation",
+    durationMinutes: 20,
+    price: 20000,
+  },
+  { name: "Full checkup", previousName: "Bilan complet", durationMinutes: 60, price: 60000 },
 ];
 
 const weekdays = [1, 2, 3, 4, 5];
@@ -30,8 +46,8 @@ const doctors: {
   {
     name: "Dr Salma Bennani",
     email: "salma.bennani@demo.example.com",
-    specialty: "Médecine générale",
-    bio: "Médecin généraliste, suivi des familles et prévention.",
+    specialty: "General practice",
+    bio: "Family doctor focused on prevention and long-term care.",
     timeZone: "Africa/Casablanca",
     ranges: weekdays.flatMap((dayOfWeek) => [
       { dayOfWeek, start: "09:00", end: "12:30" },
@@ -41,8 +57,8 @@ const doctors: {
   {
     name: "Dr Youssef Alaoui",
     email: "youssef.alaoui@demo.example.com",
-    specialty: "Cardiologie",
-    bio: "Cardiologue, bilans cardiaques et suivi de l'hypertension.",
+    specialty: "Cardiology",
+    bio: "Heart checkups and blood pressure follow-up.",
     timeZone: "Africa/Casablanca",
     ranges: [
       { dayOfWeek: 2, start: "08:30", end: "12:00" },
@@ -53,8 +69,8 @@ const doctors: {
   {
     name: "Dr Claire Martin",
     email: "claire.martin@demo.example.com",
-    specialty: "Dermatologie",
-    bio: "Dermatologue, dépistage et soins de la peau.",
+    specialty: "Dermatology",
+    bio: "Skin screening and treatment of skin conditions.",
     timeZone: "Europe/Paris",
     ranges: [
       { dayOfWeek: 1, start: "09:00", end: "13:00" },
@@ -65,8 +81,8 @@ const doctors: {
   {
     name: "Dr Emily Carter",
     email: "emily.carter@demo.example.com",
-    specialty: "Pédiatrie",
-    bio: "Pédiatre, suivi de la naissance à l'adolescence.",
+    specialty: "Pediatrics",
+    bio: "Care for children from birth to adolescence.",
     timeZone: "America/Toronto",
     ranges: weekdays.map((dayOfWeek) => ({ dayOfWeek, start: "08:00", end: "16:00" })),
   },
@@ -87,9 +103,11 @@ async function demoUser(
   });
 }
 
-// un service est reconnu par son nom (le modèle n'a pas de champ unique)
-async function demoService(service: (typeof services)[number]) {
-  const existing = await prisma.service.findFirst({ where: { name: service.name } });
+// un service est reconnu par son nom, ou son ancien nom (le modèle n'a pas de champ unique)
+async function demoService({ previousName, ...service }: (typeof services)[number]) {
+  const existing = await prisma.service.findFirst({
+    where: { name: { in: [service.name, previousName] } },
+  });
   if (existing) {
     return prisma.service.update({ where: { id: existing.id }, data: service });
   }
@@ -128,7 +146,7 @@ export async function seedDemo() {
     providerIds.push(provider.id);
   }
 
-  const patient = await demoUser("Patient Démo", DEMO_PATIENT_EMAIL, "CLIENT", passwordHash);
+  const patient = await demoUser("Demo Patient", DEMO_PATIENT_EMAIL, "CLIENT", passwordHash);
   await ensureUpcomingAppointment(patient.id, providerIds[0], createdServices[0].id);
 
   return { services: createdServices.length, doctors: providerIds.length };
