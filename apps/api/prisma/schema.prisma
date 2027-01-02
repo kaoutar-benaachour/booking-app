@@ -13,10 +13,11 @@ datasource db {
 }
 
 model Service {
-  id              Int    @id @default(autoincrement())
+  id              Int           @id @default(autoincrement())
   name            String
   durationMinutes Int
   price           Int
+  appointments    Appointment[]
 }
 
 enum Role {
@@ -33,6 +34,7 @@ model User {
   role          Role           @default(CLIENT)
   refreshTokens RefreshToken[]
   provider      Provider?
+  appointments  Appointment[]
 }
 
 model RefreshToken {
@@ -47,11 +49,12 @@ model Provider {
   id             Int            @id @default(autoincrement())
   specialty      String
   bio            String?
-  timeZone  String
+  timeZone       String
   createdAt      DateTime       @default(now())
   userId         Int            @unique
   user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   availabilities Availability[]
+  appointments   Appointment[]
 }
 
 model Availability {
@@ -63,4 +66,26 @@ model Availability {
   provider     Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
 
   @@index([providerId])
+}
+
+enum AppointmentStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+model Appointment {
+  id         Int               @id @default(autoincrement())
+  startsAt   DateTime          @db.Timestamptz(3)
+  endsAt     DateTime          @db.Timestamptz(3)
+  status     AppointmentStatus @default(CONFIRMED)
+  createdAt  DateTime          @default(now())
+  patientId  Int
+  patient    User              @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  providerId Int
+  provider   Provider          @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  serviceId  Int
+  service    Service           @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+
+  @@index([patientId])
+  @@index([providerId, startsAt])
 }
